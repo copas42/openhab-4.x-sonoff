@@ -140,7 +140,7 @@ public class SonoffSwitchPOWR3Handler extends SonoffBaseDeviceHandler {
         updateState("current", newDevice.getParameters().getCurrent());
         updateState("rssi", newDevice.getParameters().getRssi());
         updateState("sled", newDevice.getParameters().getNetworkLED());
-        updateState("dayKwh", newDevice.getParameters().getDayKwh());
+        updateState("todayKwh", newDevice.getParameters().getTodayKwh());
         updateState("monthKwh", newDevice.getParameters().getMonthKwh());
         updateState("ipaddress", newDevice.getIpAddress());
         // Connections

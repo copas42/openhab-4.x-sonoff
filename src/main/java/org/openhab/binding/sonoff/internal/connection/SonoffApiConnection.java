@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010-2021 Contributors to the openHAB project
+ * Copyright (c) 2010-2024 Contributors to the openHAB project
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information.
@@ -49,6 +49,8 @@ import com.google.gson.JsonObject;
 @NonNullByDefault
 public class SonoffApiConnection {
 
+    private static final int PAGE_SIZE = 10;
+    private static final int PAGE_SIZE_FOR_CACHE_BUILD = 300;
     private final Logger logger = LoggerFactory.getLogger(SonoffApiConnection.class);
     private final Gson gson;
     private final HttpClient httpClient;
@@ -214,7 +216,7 @@ public class SonoffApiConnection {
     public String createCache() throws IOException, InterruptedException, TimeoutException, ExecutionException {
         GeneralRequest request = new GeneralRequest(this.appId);
         logger.debug("Api Cache Request:{}", gson.toJson(request));
-        String url = this.baseUrl + "/v2/device/thing";
+        String url = this.baseUrl + "/v2/device/thing?num=" + PAGE_SIZE_FOR_CACHE_BUILD;
         ContentResponse contentResponse = httpClient.newRequest(url).header("Authorization", "Bearer " + this.at)
                 .header("Content-Type", "application/json").header("X-CK-Appid", this.appId)
                 .header("X-CK-Nonce", SonoffCommandMessageUtilities.getNonce()).method("GET").send();
@@ -238,9 +240,14 @@ public class SonoffApiConnection {
     }
 
     public void getDevices() {
+        getDevices(0);
+    }
+
+    public void getDevices(int pageNumber) {
         GeneralRequest request = new GeneralRequest(this.appId);
         logger.debug("Api Devices Request:{}", gson.toJson(request));
-        String url = this.baseUrl + "/v2/device/thing";
+        logger.debug("Fetching page:{}", pageNumber);
+        String url = this.baseUrl + "/v2/device/thing?num=" + PAGE_SIZE + "&beginIndex=" + (PAGE_SIZE * pageNumber);
         httpClient.newRequest(url).header("Authorization", "Bearer " + this.at)
                 .header("Content-Type", "application/json").header("X-CK-Appid", this.appId)
                 .header("X-CK-Nonce", SonoffCommandMessageUtilities.getNonce()).method("GET")
@@ -258,6 +265,12 @@ public class SonoffApiConnection {
                                     processError(error, responseObject.get("msg").getAsString());
                                 } else {
                                     listener.apiMessage(responseObject);
+                                    JsonObject data = responseObject.getAsJsonObject("data");
+                                    int totalDevices = data.get("total").getAsInt();
+                                    logger.debug("Found total devices:{}", totalDevices);
+                                    if (totalDevices > (PAGE_SIZE * (pageNumber + 1))) {
+                                        getDevices(pageNumber + 1);
+                                    }
                                 }
                             }
                         }
