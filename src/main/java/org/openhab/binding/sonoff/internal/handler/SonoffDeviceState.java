@@ -235,7 +235,8 @@ public class SonoffDeviceState {
             if (uiid.equals(2026)) {
                 // Motion Sensor uses battery voltage
                 parameters.setBattery(params.get("battery").getAsDouble());
-            } else if (uiid.equals(1770) || uiid.equals(7002) || uiid.equals(7003) || uiid.equals(7014)) {
+            } else if (uiid.equals(1770) || uiid.equals(7002) || uiid.equals(7003) || uiid.equals(7014)
+                    || uiid.equals(7017)) {
                 // Temperature/Humidity, Motion (SNZB-03P), and Door/Window sensors use battery level percentage
                 parameters.setBatteryLevel(params.get("battery").getAsDouble());
             }
@@ -396,7 +397,12 @@ public class SonoffDeviceState {
             // Temperature and humidity need /100 conversion for most devices
             // UUID 266 (SAWF-08P) is excluded and handled separately below
             if (params.get("temperature") != null) {
-                parameters.setTemperature(Double.valueOf(params.get("temperature").getAsDouble() / 100));
+                if (uiid.equals(7017)) {
+                    // TRVZB
+                    parameters.setTemperature(Double.valueOf(params.get("temperature").getAsDouble() / 10));
+                } else {
+                    parameters.setTemperature(Double.valueOf(params.get("temperature").getAsDouble() / 100));
+                }
             }
 
             if (params.get("humidity") != null) {
@@ -756,6 +762,23 @@ public class SonoffDeviceState {
 
         if (params.get("swMode") != null) {
             parameters.setSwMode(params.get("swMode").getAsInt());
+        }
+
+        // TRVZB
+        if (params.get("curTargetTemp") != null) {
+            parameters.setCurTargetTemp(params.get("curTargetTemp").getAsDouble() / 10);
+        }
+        if (params.get("manTargetTemp") != null) {
+            parameters.setManTargetTemp(params.get("manTargetTemp").getAsDouble() / 10);
+        }
+        if (params.get("autoTargetTemp") != null) {
+            parameters.setAutoTargetTemp(params.get("autoTargetTemp").getAsDouble() / 10);
+        }
+        if (params.get("ecoTargetTemp") != null) {
+            parameters.setEcoTargetTemp(params.get("ecoTargetTemp").getAsDouble() / 10);
+        }
+        if (params.get("workMode") != null) {
+            parameters.setWorkMode(params.get("workMode").getAsString());
         }
     }
 

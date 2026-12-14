@@ -13,7 +13,6 @@
 package org.openhab.binding.sonoff.internal.connection;
 
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
@@ -22,7 +21,6 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.client.api.ContentResponse;
-import org.eclipse.jetty.client.api.Response;
 import org.eclipse.jetty.client.api.Result;
 import org.eclipse.jetty.client.util.BufferingResponseListener;
 import org.eclipse.jetty.client.util.StringContentProvider;
@@ -290,19 +288,22 @@ public class SonoffApiConnection {
                 .header("X-CK-Nonce", SonoffCommandMessageUtilities.getNonce())
                 .header("Authorization", "Bearer " + this.at)
                 .content(new StringContentProvider(gson.toJson(request)), "application/json").method("POST")
-                .send(new Response.Listener.Adapter() {
+                .send(new BufferingResponseListener(8 * 1024 * 1024) {
                     @Override
-                    public void onContent(@Nullable Response contentResponse, @Nullable ByteBuffer buffer) {
-                        String response = StandardCharsets.UTF_8.decode(buffer).toString();
-                        logger.debug("Api Device request for {} returned {}", deviceid, response);
-                        // ThingResponse response = gson.fromJson(string, ThingResponse.class);
-                        JsonObject responseObject = gson.fromJson(response, JsonObject.class);
-                        if (responseObject != null) {
-                            Integer error = responseObject.get("error").getAsInt();
-                            if (!error.equals(0)) {
-                                processError(error, responseObject.get("msg").getAsString());
-                            } else {
-                                listener.apiMessage(responseObject);
+                    public void onComplete(@Nullable Result result) {
+                        if (!result.isFailed()) {
+                            byte[] responseContent = getContent();
+                            String response = new String(responseContent, StandardCharsets.UTF_8);
+                            logger.debug("Api Device request for {} returned {}", deviceid, response);
+                            // ThingResponse response = gson.fromJson(string, ThingResponse.class);
+                            JsonObject responseObject = gson.fromJson(response, JsonObject.class);
+                            if (responseObject != null) {
+                                Integer error = responseObject.get("error").getAsInt();
+                                if (!error.equals(0)) {
+                                    processError(error, responseObject.get("msg").getAsString());
+                                } else {
+                                    listener.apiMessage(responseObject);
+                                }
                             }
                         }
                     }

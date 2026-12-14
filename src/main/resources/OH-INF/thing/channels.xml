@@ -227,6 +227,20 @@
 		<description>Current temperature</description>
 		<state pattern="%.2f %unit%" readOnly="true"/>
 	</channel-type>
+	<channel-type id="set-temperature">
+		<item-type unitHint="°C">Number:Temperature</item-type>
+		<label>Set temperature</label>
+		<description>Set temperature</description>
+		<state min="0" max="100" step="1" pattern="%.1f %unit%" readOnly="false"/>
+	</channel-type>
+	<channel-type id="workMode">
+		<item-type>Number</item-type>
+		<label>Work mode</label>
+		<description>Thermostat work mode (0=Manual, 1=Anti-freeze, 2=Auto)</description>
+		<state pattern="%d" readOnly="false"/>
+	</channel-type>
+
+
 	<channel-type id="temperatureMax">
 		<item-type unitHint="°C">Number:Temperature</item-type>
 		<label>Temperature Maximum</label>

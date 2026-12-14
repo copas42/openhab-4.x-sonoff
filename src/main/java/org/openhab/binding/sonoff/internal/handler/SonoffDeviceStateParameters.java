@@ -166,6 +166,13 @@ public class SonoffDeviceStateParameters {
     private StringType motorDir = new StringType("forward"); // forward, reverse
     private DecimalType swMode = new DecimalType(0); // switch mode
 
+    // TRVZB
+    private DecimalType curTargetTemp = new DecimalType(20.0); // temperature 0-100
+    private DecimalType manTargetTemp = new DecimalType(20.0); // temperature 0-100
+    private DecimalType autoTargetTemp = new DecimalType(20.0); // temperature 0-100
+    private DecimalType ecoTargetTemp = new DecimalType(20.0); // temperature 0-100
+    private StringType workMode = new StringType("0"); // working mode
+
     // Version info (UUID 195 / UUID 278 - NSPanel Pro)
     private StringType fwVersion = new StringType("N/A");
     private StringType sysVersion = new StringType("N/A");
@@ -971,6 +978,46 @@ public class SonoffDeviceStateParameters {
 
     public void setSetclose(Integer setclose) {
         this.setclose = new DecimalType(setclose);
+    }
+
+    public DecimalType getCurTargetTemp() {
+        return this.curTargetTemp;
+    }
+
+    public void setCurTargetTemp(Double targetTemp) {
+        this.curTargetTemp = new DecimalType(targetTemp);
+    }
+
+    public DecimalType getManTargetTemp() {
+        return this.manTargetTemp;
+    }
+
+    public void setManTargetTemp(Double targetTemp) {
+        this.manTargetTemp = new DecimalType(targetTemp);
+    }
+
+    public DecimalType getAutoTargetTemp() {
+        return this.autoTargetTemp;
+    }
+
+    public void setAutoTargetTemp(Double targetTemp) {
+        this.autoTargetTemp = new DecimalType(targetTemp);
+    }
+
+    public DecimalType getEcoTargetTemp() {
+        return this.ecoTargetTemp;
+    }
+
+    public void setEcoTargetTemp(Double targetTemp) {
+        this.ecoTargetTemp = new DecimalType(targetTemp);
+    }
+
+    public StringType getWorkMode() {
+        return this.workMode;
+    }
+
+    public void setWorkMode(String workMode) {
+        this.workMode = new StringType(workMode);
     }
 
     public StringType getMotorDir() {

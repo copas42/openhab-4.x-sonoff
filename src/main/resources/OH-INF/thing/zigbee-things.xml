@@ -362,6 +362,38 @@
 		</config-description>
 	</thing-type>
 
+
+	<thing-type id="7017">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="66"/>
+			<bridge-type-ref id="168"/>
+			<bridge-type-ref id="195"/>
+			<bridge-type-ref id="243"/>
+			<bridge-type-ref id="278"/>
+		</supported-bridge-type-refs>
+		<label>SONOFF Zigbee TRV Radiator Valve</label>
+		<description>Models: TRVZB</description>
+		<channels>
+			<channel id="cloudOnline" typeId="cloudOnline"/>
+			<channel id="battery" typeId="battery-level"/>
+			<channel id="trigTime" typeId="trigTime"/>
+			<channel id="temperature" typeId="temperature"/>
+			<channel id="curTargetTemp" typeId="temperature"/>
+			<channel id="manTargetTemp" typeId="set-temperature"/>
+			<channel id="autoTargetTemp" typeId="temperature"/>
+			<channel id="ecoTargetTemp" typeId="temperature"/>
+			<channel id="workMode" typeId="workMode"/>
+		</channels>
+		<config-description>
+			<parameter name="deviceid" type="text" required="true">
+				<label>Device ID</label>
+				<description>Device ID</description>
+			</parameter>
+
+		</config-description>
+	</thing-type>
+
+
 	<thing-type id="7029">
 		<supported-bridge-type-refs>
 			<bridge-type-ref id="66"/>
